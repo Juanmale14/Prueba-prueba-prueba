@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Reunión</title>
+    <style>
+        /* Estilos básicos para la interfaz */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="datetime-local"],
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* Asegura que padding no aumente el ancho */
+        }
+        textarea {
+            resize: vertical;
+            height: 100px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #statusMessage {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            display: none; /* Oculto por defecto */
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+<style type="text/css">
+.grande { font-size: 60px; }
+</style>
+<script>
+// Escribir aqui el código Javascript
+</script>
+</head>
+<body>
+
+<div class="container">
+    <h2>Registro Rápido de Reunión</h2>
+    
+    <form id="meetingForm">
+        
+        <label for="fechaHora">1. Fecha y hora de la reunión</label>
+        <input type="datetime-local" id="fechaHora" name="fechaHora" required="">
+        
+        <label for="centroPersona">2. Centro y persona (nombre)</label>
+        <input type="text" id="centroPersona" name="centroPersona" placeholder="Ej: Sede Central - Juan Pérez" required="">
+        
+        <label for="temasTratados">3. Temas tratados</label>
+        <textarea id="temasTratados" name="temasTratados" placeholder="Detalle brevemente los puntos clave..." required=""></textarea>
+        
+        <button type="submit" id="submitButton">Guardar Registro</button>
+        
+        <div id="statusMessage"></div>
+    </form>
+</div>
+
+<script>
+    // ******************************************************
+    // *** ¡ATENCIÓN! REEMPLAZA ESTA URL CON LA TUYA DE APPS SCRIPT ***
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyEPRh4715oMqk4zxtthE5Puffbc_zX5KRL9Osobib_Q21lYD_HYm0vsCLJ0McsPdzC/exec"; 
+    // ******************************************************
+
+    document.getElementById('meetingForm').addEventListener('submit', function(event) {
+        event.preventDefault(); // Evita el envío tradicional del formulario
+        
+        const form = event.target;
+        const submitButton = document.getElementById('submitButton');
+        const statusMessage = document.getElementById('statusMessage');
+
+        // Deshabilita el botón y cambia el texto
+        submitButton.disabled = true;
+        submitButton.textContent = 'Enviando...';
+        statusMessage.style.display = 'none';
+
+        // 1. Recolecta los datos del formulario
+        const formData = new FormData(form);
+
+        // 2. Convierte los datos a formato URLSearchParams para el POST request
+        const urlParams = new URLSearchParams(formData);
+
+        // 3. Envía los datos al Apps Script mediante la función fetch
+        fetch(WEB_APP_URL, {
+            method: 'POST',
+            body: urlParams // Envía los datos como cuerpo de la solicitud POST
+        })
+        .then(response => {
+            // Verifica si la respuesta fue exitosa (código 200 OK)
+            if (!response.ok) {
+                throw new Error(`Error en la red: ${response.statusText}`);
+            }
+            return response.text(); // Lee la respuesta del Apps Script
+        })
+        .then(data => {
+            // Manejo de la respuesta exitosa
+            statusMessage.className = 'success';
+            // Muestra el mensaje de éxito que devuelve Apps Script ("Registro guardado con éxito.")
+            statusMessage.textContent = data; 
+            statusMessage.style.display = 'block';
+            form.reset(); // Limpia el formulario
+        })
+        .catch(error => {
+            // Manejo de errores
+            console.error('Error al enviar el formulario:', error);
+            statusMessage.className = 'error';
+            statusMessage.textContent = 'Error al guardar el registro. Revisa la consola o la URL.';
+            statusMessage.style.display = 'block';
+        })
+        .finally(() => {
+            // Vuelve a habilitar el botón
+            submitButton.disabled = false;
+            submitButton.textContent = 'Guardar Registro';
+        });
+    });
+</script>
+
+
+
+</body></html>
